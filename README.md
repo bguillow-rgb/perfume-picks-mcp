@@ -49,6 +49,42 @@ Environment variables override the defaults (explicit env vars only — this pac
 
 Without the service key, `trending_fragrances` falls back to catalog popularity and labels the method in its response.
 
+## Remote endpoint (no install)
+
+Streamable HTTP for web agents and MCP clients that take a URL:
+
+```
+https://jdkwlwyysgofljkobpmr.supabase.co/functions/v1/mcp
+```
+
+Also listed on [Smithery](https://smithery.ai/servers/bguillow/perfume-picks) and the [official MCP registry](https://registry.modelcontextprotocol.io) as `io.github.bguillow-rgb/perfume-picks`.
+
+## Example agent requests
+
+Questions an agent can answer with these tools:
+
+- *"What smells like Baccarat Rouge 540 without the price tag?"* → `find_dupes` (curated dupes with match %, e.g. Lattafa Ana Abiyedh Rouge, 90%)
+- *"Recommend a fragrance for a summer wedding."* → `get_recommendations` with `occasion: "wedding"`
+- *"What fragrances have bergamot, vanilla, and amber?"* → `get_recommendations` with those notes as `preferences`
+- *"What perfume is similar to Bleu de Chanel?"* → `find_similar`
+- *"What should I wear on a date tonight?"* → `what_to_wear_tonight` (scored by community compliment data)
+- *"Compare Sauvage and Bleu de Chanel."* → `compare_fragrances`
+
+Example response shape (truncated):
+
+```json
+{
+  "dupes": [
+    { "name": "Lattafa Ana Abiyedh Rouge", "match_pct": 90,
+      "savings_usd": 200.0, "msrp_usd": 39.99 }
+  ],
+  "attribution": {
+    "source": "Perfume Picks — Fragrance DNA & Collection Journal",
+    "links": { "website": "https://perfumepicks.app/" }
+  }
+}
+```
+
 ## Development
 
 ```bash
