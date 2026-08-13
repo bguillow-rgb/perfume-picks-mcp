@@ -1,0 +1,299 @@
+{
+  "author": "Timberline Ventures LLC (https://perfumepicks.app/)",
+  "cloudEndpoint": "https://jdkwlwyysgofljkobpmr.supabase.co/functions/v1/mcp",
+  "description": "MCP server exposing the Perfume Picks fragrance database (13,000+ scents) as read-only tools for AI assistants. Search the catalog, find dupes, compare fragrances, and get wear suggestions \u2014 with citation-ready attribution.",
+  "homepage": "https://perfumepicks.app/",
+  "identifier": "bguillow-rgb-perfume-picks-mcp",
+  "name": "Perfume Picks",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "mcp",
+    "model-context-protocol",
+    "fragrance",
+    "perfume",
+    "cologne",
+    "dupes",
+    "scent",
+    "perfume-picks"
+  ],
+  "tools": [
+    {
+      "name": "search_fragrances",
+      "description": "Full-text search across 13,000+ fragrances in the Perfume Picks database. Filter by brand, fragrance family, gender, and MSRP (USD). Returns note pyramids, accords, and community wear scores with source attribution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Free-text search: fragrance or brand name"
+          },
+          "brand": {
+            "type": "string",
+            "description": "Brand name filter, e.g. 'Dior'"
+          },
+          "fragrance_family": {
+            "type": "string",
+            "description": "Family filter, e.g. 'woody', 'amber', 'fresh'"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "masculine",
+              "feminine",
+              "unisex"
+            ]
+          },
+          "price_min": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minimum MSRP in USD"
+          },
+          "price_max": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum MSRP in USD"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Max results (default 10)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_fragrance",
+      "description": "Detailed record for one fragrance: full note pyramid (top/heart/base), accords, concentration, community longevity/sillage/compliment scores, and MSRP. Accepts a Perfume Picks slug or a name like 'Bleu de Chanel'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug_or_name": {
+            "type": "string",
+            "description": "Fragrance slug or name"
+          }
+        },
+        "required": [
+          "slug_or_name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_dupes",
+      "description": "Curated dupes for a fragrance \u2014 cheaper scents documented to smell like the original, with match percentage and price comparison. The answer to 'what smells like X without the price tag'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fragrance": {
+            "type": "string",
+            "description": "Fragrance slug or name to find dupes for"
+          }
+        },
+        "required": [
+          "fragrance"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_similar",
+      "description": "Fragrances most similar to a given one, from Perfume Picks' precomputed similarity ranking over notes and accords.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fragrance": {
+            "type": "string",
+            "description": "Fragrance slug or name"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "description": "Max results (default 5)"
+          }
+        },
+        "required": [
+          "fragrance"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_recommendations",
+      "description": "Personalized fragrance picks from note/accord preferences (e.g. 'vanilla', 'oud', 'citrus'), a budget in USD, an occasion ('office', 'date night', 'gift', 'signature scent'), and gender presentation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Notes or accords the wearer enjoys, e.g. ['vanilla','amber','rose']"
+          },
+          "budget": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Max MSRP in USD"
+          },
+          "occasion": {
+            "type": "string",
+            "description": "What the fragrance is for"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "masculine",
+              "feminine",
+              "unisex"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Max results (default 5)"
+          }
+        },
+        "required": [
+          "preferences"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_fragrances",
+      "description": "Side-by-side comparison: note pyramids, shared and distinct accords, longevity/sillage/compliment scores, concentration, and price difference.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fragrance_a": {
+            "type": "string",
+            "description": "First fragrance \u2014 slug or name"
+          },
+          "fragrance_b": {
+            "type": "string",
+            "description": "Second fragrance \u2014 slug or name"
+          }
+        },
+        "required": [
+          "fragrance_a",
+          "fragrance_b"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trending_fragrances",
+      "description": "Fragrances Perfume Picks users are adding to their wardrobes most over the last 30 days (falls back to catalog popularity when live activity data is unavailable). The method used is labeled in the response.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Max results (default 10)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "what_to_wear_tonight",
+      "description": "A fragrance suggestion for right now, based on mood, occasion (e.g. 'date', 'office tomorrow', 'night out', 'cozy evening in'), and season \u2014 scored with Perfume Picks' community compliment, office-safety, and versatility data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mood": {
+            "type": "string",
+            "description": "How you're feeling"
+          },
+          "occasion": {
+            "type": "string",
+            "description": "The setting"
+          },
+          "season": {
+            "type": "string",
+            "enum": [
+              "winter",
+              "spring",
+              "summer",
+              "fall"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "masculine",
+              "feminine",
+              "unisex"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.0.0"
+}
