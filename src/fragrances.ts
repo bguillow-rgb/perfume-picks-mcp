@@ -177,11 +177,32 @@ export async function resolveFragrance(ref: string): Promise<Fragrance | null> {
   if (error) dbFail(error);
   const ranked = rankByRelevance((data ?? []) as unknown as Fragrance[], norm);
   // Require every query term to appear in brand+name; .or() above matched ANY.
-  const strict = ranked.filter((f) => {
-    const hay = `${(f.brand?.name ?? "").toLowerCase()} ${f.name_normalized ?? f.name.toLowerCase()} ${f.slug}`;
-    return terms.every((t) => hay.includes(t));
-  });
-  return strict[0] ?? ranked[0] ?? null;
+  const hayOf = (f: Fragrance) =>
+    `${(f.brand?.name ?? "").toLowerCase()} ${f.name_normalized ?? f.name.toLowerCase()} ${f.slug}`;
+  const strict = ranked.filter((f) => terms.every((t) => hayOf(f).includes(t)));
+  if (strict[0]) return strict[0];
+
+  // Loose fallback, but it must still be ABOUT the query. `.or()` above matched
+  // ANY term, so a bare `ranked[0]` fallback answered nonsense confidently:
+  // get_fragrance("zzqqxx not a real fragrance 12345") returned Dior Homme,
+  // matching only on incidental short tokens. A wrong-but-confident answer is
+  // worse than no answer, especially inside an AI response.
+  //
+  // Require the candidate to carry at least half of the meaningful terms (3+
+  // chars, so "a"/"the"/"is" can't carry a match). That still resolves real
+  // queries carrying an extra word the catalog name lacks — e.g.
+  // "Baccarat Rouge 540 extrait" matches on baccarat+rouge (2 of 3) — while
+  // rejecting input that shares nothing real with the catalog.
+  const meaningful = terms.filter((t) => t.length >= 3);
+  if (meaningful.length) {
+    const best = ranked.find((f) => {
+      const hay = hayOf(f);
+      const hits = meaningful.filter((t) => hay.includes(t)).length;
+      return hits * 2 >= meaningful.length;
+    });
+    if (best) return best;
+  }
+  return null;
 }
 
 export async function mustResolve(ref: string): Promise<Fragrance> {
