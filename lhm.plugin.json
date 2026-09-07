@@ -1,7 +1,7 @@
 {
   "author": "Timberline Ventures LLC (https://perfumepicks.app/)",
-  "cloudEndpoint": "https://jdkwlwyysgofljkobpmr.supabase.co/functions/v1/mcp",
-  "description": "MCP server exposing the Perfume Picks fragrance database (13,000+ scents) as read-only tools for AI assistants. Search the catalog, find dupes, compare fragrances, and get wear suggestions \u2014 with citation-ready attribution.",
+  "cloudEndpoint": "https://mcp.perfumepicks.app",
+  "description": "Fragrance search, comparison, and recommendation engine for AI agents. Search 13,000+ perfumes and colognes by notes, accords, family, occasion, season, gender presentation and price; find curated dupes (cheaper smell-alikes with match percentages); find similar scents; compare fragrances; and get recommendations for what to wear tonight. Read-only, no API key, every response carries source attribution.",
   "homepage": "https://perfumepicks.app/",
   "identifier": "bguillow-rgb-perfume-picks-mcp",
   "name": "Perfume Picks",
@@ -26,14 +26,17 @@
         "properties": {
           "query": {
             "type": "string",
+            "maxLength": 120,
             "description": "Free-text search: fragrance or brand name"
           },
           "brand": {
             "type": "string",
+            "maxLength": 200,
             "description": "Brand name filter, e.g. 'Dior'"
           },
           "fragrance_family": {
             "type": "string",
+            "maxLength": 120,
             "description": "Family filter, e.g. 'woody', 'amber', 'fresh'"
           },
           "gender": {
@@ -42,7 +45,8 @@
               "masculine",
               "feminine",
               "unisex"
-            ]
+            ],
+            "description": "Marketed gender category of the fragrance; omit to include all"
           },
           "price_min": {
             "type": "number",
@@ -79,6 +83,7 @@
         "properties": {
           "slug_or_name": {
             "type": "string",
+            "maxLength": 200,
             "description": "Fragrance slug or name"
           }
         },
@@ -103,6 +108,7 @@
         "properties": {
           "fragrance": {
             "type": "string",
+            "maxLength": 200,
             "description": "Fragrance slug or name to find dupes for"
           }
         },
@@ -127,6 +133,7 @@
         "properties": {
           "fragrance": {
             "type": "string",
+            "maxLength": 200,
             "description": "Fragrance slug or name"
           },
           "limit": {
@@ -158,9 +165,11 @@
           "preferences": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 60
             },
             "minItems": 1,
+            "maxItems": 20,
             "description": "Notes or accords the wearer enjoys, e.g. ['vanilla','amber','rose']"
           },
           "budget": {
@@ -170,6 +179,7 @@
           },
           "occasion": {
             "type": "string",
+            "maxLength": 120,
             "description": "What the fragrance is for"
           },
           "gender": {
@@ -178,7 +188,8 @@
               "masculine",
               "feminine",
               "unisex"
-            ]
+            ],
+            "description": "Marketed gender category of the fragrance; omit to include all"
           },
           "limit": {
             "type": "integer",
@@ -208,10 +219,12 @@
         "properties": {
           "fragrance_a": {
             "type": "string",
+            "maxLength": 200,
             "description": "First fragrance \u2014 slug or name"
           },
           "fragrance_b": {
             "type": "string",
+            "maxLength": 200,
             "description": "Second fragrance \u2014 slug or name"
           }
         },
@@ -260,10 +273,12 @@
         "properties": {
           "mood": {
             "type": "string",
+            "maxLength": 120,
             "description": "How you're feeling"
           },
           "occasion": {
             "type": "string",
+            "maxLength": 120,
             "description": "The setting"
           },
           "season": {
@@ -273,7 +288,8 @@
               "spring",
               "summer",
               "fall"
-            ]
+            ],
+            "description": "Season to weight the pick toward \u2014 heavier, warmer scents in winter; fresher in summer"
           },
           "gender": {
             "type": "string",
@@ -281,7 +297,8 @@
               "masculine",
               "feminine",
               "unisex"
-            ]
+            ],
+            "description": "Marketed gender category of the fragrance; omit to include all"
           }
         },
         "additionalProperties": false,
@@ -295,5 +312,5 @@
       }
     }
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
