@@ -1,0 +1,11 @@
+{
+  "name": "perfume-picks-mcp",
+  "version": "1.0.0",
+  "description": "Look up 13,000+ fragrances: note pyramids, accords, curated dupes, similar scents, comparisons and picks by notes, budget and occasion.",
+  "mcpServers": {
+    "perfume-picks": {
+      "httpUrl": "https://mcp.perfumepicks.app/mcp?src=gemini"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}
